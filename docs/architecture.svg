@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="859" height="693" viewBox="0 0 859 693" role="img" aria-labelledby="title description">
+  <title id="title">Building an ONNX graph by hand · Architecture and data flow</title>
+  <desc id="description">digits dataset → train_numpy.py NumPy MLP + backprop. train_numpy.py NumPy MLP + backprop → build_onnx.py onnx.helper graph (mlp_weights.npz). train_numpy.py NumPy MLP + backprop → export_torch.py torch.onnx.export, optional (mlp_weights.npz). build_onnx.py onnx.helper graph → run_onnxruntime.py (digits_mlp.onnx). run_onnxruntime.py → parity vs NumPy. run_onnxruntime.py → optimized graph dump. run_onnxruntime.py → latency by batch size.</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-check" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 14-15"/></g>
+    <g id="i-chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
+    <g id="i-clock" class="glyph"><circle cx="24" cy="24" r="20"/><path d="M24 11v14l9 6"/></g>
+    <g id="i-code" class="glyph"><path d="M14 12 3 24l11 12m20-24 11 12-11 12M29 6 19 42"/></g>
+    <g id="i-db" class="glyph"><ellipse cx="24" cy="10" rx="17" ry="6"/><path d="M7 10v28c0 8 34 8 34 0V10M7 24c0 8 34 8 34 0"/></g>
+    <g id="i-graph" class="glyph"><path d="m12 13 13 11-14 12m14-12 11-15M25 24l12 11"/><circle cx="10" cy="11" r="6"/><circle cx="25" cy="24" r="6"/><circle cx="38" cy="8" r="5"/><circle cx="9" cy="38" r="5"/><circle cx="39" cy="37" r="6"/></g>
+    <g id="i-tune" class="glyph"><path d="M5 10h21m10 0h7M5 24h7m10 0h21M5 38h19m10 0h9"/><circle cx="31" cy="10" r="5"/><circle cx="17" cy="24" r="5"/><circle cx="29" cy="38" r="5"/></g>
+  </defs>
+  <rect x="1" y="1" width="857" height="691" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <g class="gray"><path d="M515.5,68.21 C515.5,78.26 515.5,89.55 515.5,100.5" class="edge-bg"/><path d="M515.5,68.21 C515.5,78.26 515.5,89.55 515.5,100.5" class="edge"/><polygon class="arrow" points="519.11,100.34 515.5,110.64 511.9,100.34"/></g>
+    <g class="gray"><path d="M475.83,191.27 C468.78,198.56 461.71,206.32 455.5,214 440.35,232.72 425.53,254.78 413.39,274.18" class="edge-bg"/><path d="M475.83,191.27 C468.78,198.56 461.71,206.32 455.5,214 440.35,232.72 425.53,254.78 413.39,274.18" class="edge"/><polygon class="arrow" points="416.54,275.93 408.07,282.81 410.41,272.15"/></g>
+    <g class="gray"><path d="M593.13,191.37 C601.88,197.98 609.98,205.51 616.5,214 626.94,227.58 633.87,244.53 638.46,261" class="edge-bg"/><path d="M593.13,191.37 C601.88,197.98 609.98,205.51 616.5,214 626.94,227.58 633.87,244.53 638.46,261" class="edge"/><polygon class="arrow" points="641.92,259.95 640.86,270.82 634.91,261.67"/></g>
+    <g class="gray"><path d="M384.5,362.64 C384.5,386.57 384.5,417.9 384.5,443.62" class="edge-bg"/><path d="M384.5,362.64 C384.5,386.57 384.5,417.9 384.5,443.62" class="edge"/><polygon class="arrow" points="388.11,443.39 384.5,453.69 380.9,443.39"/></g>
+    <g class="gray"><path d="M303.11,526.44 C271.93,539.25 236.1,553.97 203.81,567.24" class="edge-bg"/><path d="M303.11,526.44 C271.93,539.25 236.1,553.97 203.81,567.24" class="edge"/><polygon class="arrow" points="205.22,570.56 194.33,571.14 202.48,563.89"/></g>
+    <g class="gray"><path d="M384.5,526.29 C384.5,536.43 384.5,547.77 384.5,558.65" class="edge-bg"/><path d="M384.5,526.29 C384.5,536.43 384.5,547.77 384.5,558.65" class="edge"/><polygon class="arrow" points="388.11,558.31 384.5,568.61 380.9,558.31"/></g>
+    <g class="gray"><path d="M471.52,526.44 C505.07,539.34 543.66,554.17 578.36,567.5" class="edge-bg"/><path d="M471.52,526.44 C505.07,539.34 543.66,554.17 578.36,567.5" class="edge"/><polygon class="arrow" points="579.46,564.06 587.78,571.12 576.87,570.79"/></g>
+    <g class="ink"><rect class="node" x="419" y="-0.01" width="193" height="68" rx="14"/><circle class="well" cx="450" cy="33.99" r="20"/><use xlink:href="#i-db" transform="translate(436.8,20.79) scale(.55)"/><text x="536.5" y="39.99" class="main">digits dataset</text></g>
+    <g class="violet"><rect class="node" x="371" y="114.99" width="289" height="76" rx="14"/><circle class="well" cx="402" cy="152.99" r="20"/><use xlink:href="#i-tune" transform="translate(388.8,139.79) scale(.55)"/><text x="536.5" y="147.49" class="main">train_numpy.py</text><text x="536.5" y="170.49" class="sub">NumPy MLP + backprop</text></g>
+    <g class="blue"><rect class="node" x="266.5" y="286.5" width="236" height="76" rx="14"/><circle class="well" cx="297.5" cy="324.5" r="20"/><use xlink:href="#i-graph" transform="translate(284.3,311.3) scale(.55)"/><text x="405.5" y="319" class="main">build_onnx.py</text><text x="405.5" y="342" class="sub">onnx.helper graph</text></g>
+    <g class="violet"><rect class="node" x="529.5" y="275" width="236" height="99" rx="14"/><circle class="well" cx="560.5" cy="324.5" r="20"/><use xlink:href="#i-chip" transform="translate(547.3,311.3) scale(.55)"/><text x="668.5" y="307.5" class="main">export_torch.py</text><text x="668.5" y="330.5" class="sub">torch.onnx.export,</text><text x="668.5" y="353.5" class="sub">optional</text></g>
+    <g class="blue"><rect class="node" x="258.5" y="457.99" width="252" height="68" rx="14"/><circle class="well" cx="289.5" cy="491.99" r="20"/><use xlink:href="#i-code" transform="translate(276.3,478.79) scale(.55)"/><text x="405.5" y="497.99" class="main">run_onnxruntime.py</text></g>
+    <g class="green"><rect class="node" x="0" y="572.99" width="219" height="68" rx="14"/><circle class="well" cx="31" cy="606.99" r="20"/><use xlink:href="#i-check" transform="translate(17.8,593.79) scale(.55)"/><text x="130.5" y="612.99" class="main">parity vs NumPy</text></g>
+    <g class="violet"><rect class="node" x="246" y="572.99" width="277" height="68" rx="14"/><circle class="well" cx="277" cy="606.99" r="20"/><use xlink:href="#i-tune" transform="translate(263.8,593.79) scale(.55)"/><text x="405.5" y="612.99" class="main">optimized graph dump</text></g>
+    <g class="violet"><rect class="node" x="550.5" y="572.99" width="256" height="68" rx="14"/><circle class="well" cx="581.5" cy="606.99" r="20"/><use xlink:href="#i-clock" transform="translate(568.3,593.79) scale(.55)"/><text x="699.5" y="612.99" class="main">latency by batch size</text></g>
+    <g class="gray"><rect class="pill" x="459.5" y="218" width="151" height="30" rx="10"/><text x="535" y="238.6" class="badge">mlp_weights.npz</text></g>
+    <g class="gray"><rect class="pill" x="638.86" y="218" width="151" height="30" rx="10"/><text x="714.36" y="238.6" class="badge">mlp_weights.npz</text></g>
+    <g class="gray"><rect class="pill" x="388.5" y="401" width="145" height="30" rx="10"/><text x="461" y="421.6" class="badge">digits_mlp.onnx</text></g>
+  </g>
+</svg>

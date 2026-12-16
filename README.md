@@ -1,4 +1,4 @@
-# ONNX Graph Builder Lab
+# Building an ONNX graph by hand
 
 Train a small classifier with nothing but NumPy, **build its ONNX computation
 graph by hand**, and run that graph with [ONNX Runtime](https://github.com/microsoft/onnxruntime).
@@ -32,22 +32,13 @@ CoreML, ...) and executes it. This lab makes each of those pieces visible:
 
 | File | Responsibility |
 |------|----------------|
-| `lab/train_numpy.py` | Loads the 8x8 digits dataset (bundled with scikit-learn, no download), trains a 2-layer MLP with hand-written backprop, saves `artifacts/mlp_weights.npz` and the test split. `forward()` is the reference implementation the ONNX graph must reproduce. |
-| `lab/build_onnx.py` | Constructs the ONNX model with `onnx.helper`: inputs/outputs with a symbolic batch dim, initializers for the weights, five operator nodes, opset 17. Runs `onnx.checker` and prints a description of the graph. |
-| `lab/run_onnxruntime.py` | Creates an `InferenceSession` (preferring CUDA/CoreML when available), checks parity with NumPy, dumps the ORT-optimized graph, benchmarks NumPy vs ORT at batch 1/16/256. |
-| `lab/export_torch.py` | Optional: loads the same weights into an `nn.Sequential` and exports with `torch.onnx.export`, so you can compare the exporter's output to the hand-built graph. Needs `pip install torch`. |
-| `run_all.py` | Runs train, build, and run in sequence. |
+| [`lab/train_numpy.py`](lab/train_numpy.py) | Loads the 8x8 digits dataset (bundled with scikit-learn, no download), trains a 2-layer MLP with hand-written backprop, saves `artifacts/mlp_weights.npz` and the test split. `forward()` is the reference implementation the ONNX graph must reproduce. |
+| [`lab/build_onnx.py`](lab/build_onnx.py) | Constructs the ONNX model with `onnx.helper`: inputs/outputs with a symbolic batch dim, initializers for the weights, five operator nodes, opset 17. Runs `onnx.checker` and prints a description of the graph. |
+| [`lab/run_onnxruntime.py`](lab/run_onnxruntime.py) | Creates an `InferenceSession` (preferring CUDA/CoreML when available), checks parity with NumPy, dumps the ORT-optimized graph, benchmarks NumPy vs ORT at batch 1/16/256. |
+| [`lab/export_torch.py`](lab/export_torch.py) | Optional: loads the same weights into an `nn.Sequential` and exports with `torch.onnx.export`, so you can compare the exporter's output to the hand-built graph. Needs `pip install torch`. |
+| [`run_all.py`](run_all.py) | Runs train, build, and run in sequence. |
 
-```mermaid
-flowchart LR
-    D[(digits dataset)] --> T[train_numpy.py<br/>NumPy MLP + backprop]
-    T -->|mlp_weights.npz| B[build_onnx.py<br/>onnx.helper graph]
-    T -->|mlp_weights.npz| X[export_torch.py<br/>torch.onnx.export, optional]
-    B -->|digits_mlp.onnx| R[run_onnxruntime.py]
-    R --> P[parity vs NumPy]
-    R --> O[optimized graph dump]
-    R --> L[latency by batch size]
-```
+![Building an ONNX graph by hand · Architecture and data flow](docs/architecture.svg)
 
 ## Run
 
